@@ -1,0 +1,15 @@
+# Normalize line endings: LF in the repo and in the working tree on every platform.
+# Keeps Prettier (which writes LF) from fighting core.autocrlf on Windows checkouts.
+* text=auto eol=lf
+
+# Binary files git should never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.avif binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

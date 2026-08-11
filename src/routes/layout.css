@@ -2,12 +2,13 @@
 @plugin '@tailwindcss/typography';
 
 @theme {
-  --color-ink: #0b0f14;
-  --color-surface: #131920;
-  --color-signal: #e8a33d;
-  --color-cyan: #3fa7a0;
-  --color-border: #232b34;
+	--color-ink: #0b0f14;
+	--color-surface: #131920;
+	--color-signal: #e8a33d;
+	--color-cyan: #3fa7a0;
+	--color-alert: #d94436;
+	--color-border: #232b34;
 
-  --font-mono: 'IBM Plex Mono', monospace;
-  --font-sans: 'IBM Plex Sans', sans-serif;
+	--font-mono: 'IBM Plex Mono', monospace;
+	--font-sans: 'IBM Plex Sans', sans-serif;
 }
