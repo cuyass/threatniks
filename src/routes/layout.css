@@ -1,14 +1,67 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
+/* Lets components target the light theme, e.g. `light:hidden`. Needed for the
+   theme toggle's label, which has to be correct before hydration. */
+@custom-variant light ([data-theme='light'] &);
+
+/* Dark is the default and the project's primary identity. The light theme
+   below only overrides the tokens that have to move — every Tailwind utility
+   resolves var(--color-*) at use time, so it follows automatically. */
 @theme {
+	/* Surfaces */
 	--color-ink: #0b0f14;
 	--color-surface: #131920;
-	--color-signal: #e8a33d;
-	--color-cyan: #3fa7a0;
-	--color-alert: #d94436;
 	--color-border: #232b34;
+
+	/* Text */
+	--color-text: #f2e8d5;
+	--color-text-secondary: #8c99a6;
+	--color-text-muted: #5b6570;
+
+	/* Accents. Red is reserved for severity/critical state — left border and
+	   solid badge only. Used decoratively it stops reading as a signal once
+	   there are dozens of cards on screen. Mustard carries secondary tags. */
+	--color-red: #c41e3a;
+	--color-mustard: #c98a2c;
+
+	/* Red stays the same in both themes, so text sitting on it cannot use
+	   --color-text: that one flips to near-black in light mode and drops to
+	   3.3:1 against the badge. */
+	--color-on-red: #f2e8d5;
 
 	--font-mono: 'IBM Plex Mono', monospace;
 	--font-sans: 'IBM Plex Sans', sans-serif;
+	--font-display: 'Archivo Black', 'Arial Black', 'Helvetica Neue', sans-serif;
+}
+
+:root {
+	color-scheme: dark;
+}
+
+/* Applied for one frame while the theme flips. Two reasons: elements carrying
+   `transition-colors` otherwise keep their old computed colour when the token
+   underneath them changes, and cross-fading the whole page over 150ms looks
+   like a bug rather than a switch. */
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+	transition: none !important;
+}
+
+/* Warm paper rather than plain white: keeps the constructivist newsprint feel
+   and stops the cream/black inversion from looking like a different product.
+   Mustard is darkened here — #c98a2c only reaches 2.9:1 on a light surface. */
+:root[data-theme='light'] {
+	color-scheme: light;
+
+	--color-ink: #e8dfcd;
+	--color-surface: #f6f1e6;
+	--color-border: #a99a7a;
+
+	--color-text: #0b0f14;
+	--color-text-secondary: #4a5560;
+	--color-text-muted: #5f6a78;
+
+	--color-mustard: #7e5210;
 }
