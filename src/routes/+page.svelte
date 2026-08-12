@@ -6,25 +6,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	// Severity is carried by a left border plus a solid badge, never by the
-	// whole card outline: the accent has to stay scarce to keep meaning
-	// anything in a grid of fifty.
-	const SEVERITY_STYLES = {
-		urgent: {
-			card: 'border-l-red',
-			badge: 'bg-red text-on-red'
-		},
-		important: {
-			card: 'border-l-mustard',
-			badge: 'bg-mustard text-ink'
-		}
-	};
-
 	const MAX_VISIBLE_TAGS = 6;
-
-	function severityStyle(severity: string | null) {
-		return SEVERITY_STYLES[severity as keyof typeof SEVERITY_STYLES] ?? null;
-	}
 
 	function formatDate(date: Date | null) {
 		if (!date) return 'UNKNOWN DATE';
@@ -69,18 +51,15 @@
 
 	<main class="grid grid-cols-1 gap-4 px-6 py-8 md:grid-cols-2 lg:grid-cols-3">
 		{#each data.articles as article (article.id)}
-			{@const severity = severityStyle(article.severity)}
 			<!-- article.url is an external feed link, not a SvelteKit route, so resolve() does not apply -->
 			<!-- eslint-disable svelte/no-navigation-without-resolve -->
-			<!-- Hover lifts the background rather than the border: recolouring the
-			     outline would wipe out the severity accent on the left edge. -->
+			<!-- Hover lifts the background rather than recolouring the outline, which
+			     is what keeps the tag chips as the only accent on the card. -->
 			<a
 				href={article.url}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="group flex flex-col border border-l-4 border-border bg-surface p-5 transition-colors hover:bg-border/40 {severity
-					? severity.card
-					: 'border-l-border'}"
+				class="group flex flex-col border border-border bg-surface p-5 transition-colors hover:bg-border/40"
 			>
 				<div class="flex items-center justify-between">
 					<span
@@ -92,14 +71,6 @@
 						{formatDate(article.publishedAt)}
 					</span>
 				</div>
-
-				{#if severity}
-					<span
-						class="mt-3 self-start px-2 py-0.5 font-mono text-[10px] font-semibold tracking-widest {severity.badge}"
-					>
-						{article.severity?.toUpperCase()}
-					</span>
-				{/if}
 
 				<h2 class="mt-3 font-display text-lg leading-tight tracking-tight text-text">
 					{article.title}

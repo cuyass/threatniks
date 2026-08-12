@@ -17,7 +17,8 @@ export async function ingestSource(db: PostgresJsDatabase<typeof schema>, source
 	const byUrl = new Map(items.map((item) => [item.url, item]));
 	if (byUrl.size === 0) return [];
 
-	// Tagging runs before the insert so severity lands in the same statement.
+	// Extraction is pure, so it runs up front and the results are kept by url:
+	// the insert only reports which rows are new, and tags are written for those.
 	const extractions = new Map(
 		[...byUrl.values()].map((item) => [item.url, extractTags(item.title, item.summary)])
 	);
@@ -30,8 +31,7 @@ export async function ingestSource(db: PostgresJsDatabase<typeof schema>, source
 				title: item.title,
 				url: item.url,
 				summary: item.summary,
-				publishedAt: item.publishedAt,
-				severity: extractions.get(item.url)!.severity
+				publishedAt: item.publishedAt
 			}))
 		)
 		.onConflictDoNothing({ target: articles.url })
@@ -43,7 +43,7 @@ export async function ingestSource(db: PostgresJsDatabase<typeof schema>, source
 		db,
 		inserted.map((article) => ({
 			articleId: article.id,
-			tags: extractions.get(article.url)?.tags ?? []
+			tags: extractions.get(article.url) ?? []
 		}))
 	);
 

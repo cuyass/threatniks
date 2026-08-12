@@ -16,7 +16,6 @@ import { db } from '../src/lib/server/db/script-client';
 const STATEMENTS = [
 	`ALTER TABLE tags ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'other'`,
 	`ALTER TABLE tags ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'auto'`,
-	`ALTER TABLE articles ADD COLUMN IF NOT EXISTS severity TEXT DEFAULT 'normal'`,
 	`ALTER TABLE article_tags ADD COLUMN IF NOT EXISTS confidence REAL`
 ];
 

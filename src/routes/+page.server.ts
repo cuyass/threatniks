@@ -61,7 +61,6 @@ export const load: PageServerLoad = async ({ url }) => {
 				url: articles.url,
 				summary: articles.summary,
 				publishedAt: articles.publishedAt,
-				severity: articles.severity,
 				sourceName: sources.name
 			})
 			.from(articles)

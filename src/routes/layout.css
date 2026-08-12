@@ -19,16 +19,13 @@
 	--color-text-secondary: #8c99a6;
 	--color-text-muted: #5b6570;
 
-	/* Accents. Red is reserved for severity/critical state — left border and
-	   solid badge only. Used decoratively it stops reading as a signal once
-	   there are dozens of cards on screen. Mustard carries secondary tags. */
+	/* Accents. Mustard carries secondary tags. Red is currently unused: it was
+	   the severity signal, and nothing claimed it when severity was dropped.
+	   Kept in the palette deliberately — whatever takes it next should be one
+	   scarce thing, because it stops reading as a signal the moment it is
+	   spread across dozens of cards. */
 	--color-red: #c41e3a;
 	--color-mustard: #c98a2c;
-
-	/* Red stays the same in both themes, so text sitting on it cannot use
-	   --color-text: that one flips to near-black in light mode and drops to
-	   3.3:1 against the badge. */
-	--color-on-red: #f2e8d5;
 
 	--font-mono: 'IBM Plex Mono', monospace;
 	--font-sans: 'IBM Plex Sans', sans-serif;

@@ -3,8 +3,8 @@
  * see as literals in the source.
  *
  * Two levels only. The categories that name a concrete threat get mustard; the
- * contextual ones stay neutral so they read as metadata. Red is absent on
- * purpose — it belongs to severity alone.
+ * contextual ones stay neutral so they read as metadata. Red is absent: it was
+ * reserved for severity, and nothing has claimed it since severity was dropped.
  */
 export const CATEGORY_STYLES: Record<string, string> = {
 	threat_actor: 'border-mustard/40 text-mustard',
@@ -17,8 +17,8 @@ export const CATEGORY_STYLES: Record<string, string> = {
 };
 
 /** Selected filter chips invert into a solid block instead of picking up an
- *  accent: mustard already means "named threat" on the cards, and red is
- *  severity-only, so neither can double as a UI state. */
+ *  accent: mustard already means "named threat" on the cards, so it cannot
+ *  double as a UI state. */
 export const CHIP_SELECTED = 'border-text bg-text text-ink';
 
 export const CHIP_UNSELECTED =

@@ -21,6 +21,8 @@
 		"db:migrate": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
 		"db:apply-tagging": "tsx scripts/apply-tagging-schema.ts",
+		"sources:seed": "tsx scripts/seed-sources.ts",
+		"ingest:now": "tsx scripts/ingest-now.ts",
 		"tags:backfill": "tsx scripts/backfill-tags.ts"
 	},
 	"devDependencies": {

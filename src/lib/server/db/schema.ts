@@ -8,7 +8,7 @@ import {
 	real,
 	primaryKey
 } from 'drizzle-orm/pg-core';
-import type { Severity, TagCategory, TagSource } from '../tagging/types';
+import type { TagCategory, TagSource } from '../tagging/types';
 
 export const sources = pgTable('sources', {
 	id: serial('id').primaryKey(),
@@ -29,7 +29,6 @@ export const articles = pgTable('articles', {
 	summary: text('summary'),
 	publishedAt: timestamp('published_at'),
 	read: boolean('read').default(false),
-	severity: text('severity').$type<Severity>().default('normal'),
 	createdAt: timestamp('created_at').defaultNow()
 });
 

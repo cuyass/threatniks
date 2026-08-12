@@ -1,4 +1,4 @@
-import type { Severity, TagCategory } from './types';
+import type { TagCategory } from './types';
 
 export type DictionaryEntry = {
 	/** Canonical tag name, stored in `tags.name`. Also matched as a pattern. */
@@ -6,8 +6,6 @@ export type DictionaryEntry = {
 	category: TagCategory;
 	/** Extra spellings matched against the text, all case-insensitive. */
 	aliases?: string[];
-	/** Severity this tag contributes when it matches. Absent means no contribution. */
-	severity?: Severity;
 };
 
 /**
@@ -82,47 +80,41 @@ export const DICTIONARY: DictionaryEntry[] = [
 	{ name: 'Mirai', category: 'malware' },
 
 	// --- ttp ----------------------------------------------------------------
-	{ name: 'zero-day', category: 'ttp', aliases: ['zero day', '0-day', '0day'], severity: 'urgent' },
+	{ name: 'zero-day', category: 'ttp', aliases: ['zero day', '0-day', '0day'] },
 	{
 		name: 'actively exploited',
 		category: 'ttp',
-		aliases: ['exploited in the wild', 'exploitation in the wild', 'under active exploitation'],
-		severity: 'urgent'
+		aliases: ['exploited in the wild', 'exploitation in the wild', 'under active exploitation']
 	},
-	{ name: 'wormable', category: 'ttp', severity: 'urgent' },
+	{ name: 'wormable', category: 'ttp' },
 	{
 		name: 'emergency patch',
 		category: 'ttp',
-		aliases: ['out-of-band patch', 'emergency update'],
-		severity: 'urgent'
+		aliases: ['out-of-band patch', 'emergency update']
 	},
 	{
 		name: 'KEV',
 		category: 'ttp',
-		aliases: ['Known Exploited Vulnerabilities'],
-		severity: 'urgent'
+		aliases: ['Known Exploited Vulnerabilities']
 	},
 	{
 		name: 'supply chain attack',
 		category: 'ttp',
-		aliases: ['supply-chain attack'],
-		severity: 'important'
+		aliases: ['supply-chain attack']
 	},
-	{ name: 'ransomware', category: 'ttp', severity: 'important' },
-	{ name: 'data breach', category: 'ttp', aliases: ['data leak'], severity: 'important' },
+	{ name: 'ransomware', category: 'ttp' },
+	{ name: 'data breach', category: 'ttp', aliases: ['data leak'] },
 	{
 		name: 'remote code execution',
 		category: 'ttp',
-		aliases: ['RCE', 'arbitrary code execution'],
-		severity: 'important'
+		aliases: ['RCE', 'arbitrary code execution']
 	},
 	{
 		name: 'authentication bypass',
 		category: 'ttp',
-		aliases: ['auth bypass', 'MFA bypass', '2FA bypass'],
-		severity: 'important'
+		aliases: ['auth bypass', 'MFA bypass', '2FA bypass']
 	},
-	{ name: 'privilege escalation', category: 'ttp', aliases: ['privesc'], severity: 'important' },
+	{ name: 'privilege escalation', category: 'ttp', aliases: ['privesc'] },
 	{ name: 'proof of concept', category: 'ttp', aliases: ['PoC exploit', 'public exploit'] },
 	{ name: 'phishing', category: 'ttp', aliases: ['spear phishing', 'spear-phishing'] },
 	{ name: 'business email compromise', category: 'ttp', aliases: ['BEC'] },

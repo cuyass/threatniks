@@ -3,7 +3,7 @@ import { extractTags } from './extract';
 import { DICTIONARY } from './dictionary';
 
 const names = (title: string, summary: string | null = null) =>
-	extractTags(title, summary).tags.map((tag) => tag.name);
+	extractTags(title, summary).map((tag) => tag.name);
 
 describe('dictionary matching', () => {
 	it('matches canonical names and aliases to the same tag', () => {
@@ -22,7 +22,7 @@ describe('dictionary matching', () => {
 	});
 
 	it('assigns the category declared in the dictionary', () => {
-		const { tags } = extractTags('LockBit deploys Cobalt Strike against hospitals', null);
+		const tags = extractTags('LockBit deploys Cobalt Strike against hospitals', null);
 		const byName = new Map(tags.map((tag) => [tag.name, tag.category]));
 
 		expect(byName.get('LockBit')).toBe('threat_actor');
@@ -55,16 +55,13 @@ describe('dictionary matching', () => {
 	});
 
 	it('returns nothing for text with no known indicators', () => {
-		expect(extractTags('A quiet week in the office', 'Nothing much happened.')).toEqual({
-			tags: [],
-			severity: 'normal'
-		});
+		expect(extractTags('A quiet week in the office', 'Nothing much happened.')).toEqual([]);
 	});
 });
 
 describe('CVE extraction', () => {
 	it('extracts CVE identifiers dynamically', () => {
-		const { tags } = extractTags('Patch now: CVE-2026-1234 under attack', null);
+		const tags = extractTags('Patch now: CVE-2026-1234 under attack', null);
 		expect(tags).toContainEqual({ name: 'CVE-2026-1234', category: 'cve', confidence: 1 });
 	});
 
@@ -78,44 +75,6 @@ describe('CVE extraction', () => {
 
 	it('ignores malformed identifiers', () => {
 		expect(names('CVE-26-1 is not a real identifier')).toEqual([]);
-	});
-});
-
-describe('severity', () => {
-	it('defaults to normal', () => {
-		expect(extractTags('Vendor publishes quarterly transparency report', null).severity).toBe(
-			'normal'
-		);
-	});
-
-	it('is urgent for zero-days', () => {
-		expect(extractTags('Zero-day in popular VPN appliance', null).severity).toBe('urgent');
-	});
-
-	it('is urgent when a flaw is actively exploited', () => {
-		expect(extractTags('Flaw actively exploited in the wild', null).severity).toBe('urgent');
-	});
-
-	it('is important for ransomware coverage', () => {
-		expect(extractTags('Ransomware disrupts a retail chain', null).severity).toBe('important');
-	});
-
-	it('takes the highest signal when several fire', () => {
-		expect(extractTags('Ransomware crew adopts a zero-day', null).severity).toBe('urgent');
-	});
-
-	it('escalates on a high CVSS score', () => {
-		expect(extractTags('Bug rated CVSS 9.8 patched', null).severity).toBe('urgent');
-		expect(extractTags('Bug rated CVSS 7.5 patched', null).severity).toBe('important');
-		expect(extractTags('Bug rated CVSS 4.3 patched', null).severity).toBe('normal');
-	});
-
-	it('reads the score past the CVSS version prefix', () => {
-		expect(extractTags('Rated CVSS v3.1 base score of 9.9', null).severity).toBe('urgent');
-	});
-
-	it('does not mistake a CVE identifier for a CVSS score', () => {
-		expect(extractTags('CVSS assessment pending for CVE-2026-1234', null).severity).toBe('normal');
 	});
 });
 

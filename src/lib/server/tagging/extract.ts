@@ -1,24 +1,10 @@
 import { DICTIONARY, type DictionaryEntry } from './dictionary';
-import {
-	TAG_CATEGORIES,
-	highestSeverity,
-	type ExtractedTag,
-	type ExtractionResult,
-	type Severity
-} from './types';
+import { TAG_CATEGORIES, type ExtractedTag } from './types';
 
 /** Rule-based matches are exact, so they always carry full confidence. */
 const EXACT_CONFIDENCE = 1;
 
 const CVE_PATTERN = /CVE-\d{4}-\d{4,7}/gi;
-
-const CVSS_MENTION = /CVSS/gi;
-const CVSS_SCORE = /\d{1,2}(?:\.\d)?/g;
-/** How far after a "CVSS" mention we look for the score it refers to. */
-const CVSS_WINDOW = 48;
-
-const CVSS_URGENT_THRESHOLD = 9;
-const CVSS_IMPORTANT_THRESHOLD = 7;
 
 /**
  * Builds a case-insensitive matcher for a literal phrase.
@@ -50,34 +36,6 @@ function compareTags(a: ExtractedTag, b: ExtractedTag) {
 	return byCategory !== 0 ? byCategory : a.name.localeCompare(b.name);
 }
 
-/**
- * Severity implied by any CVSS score mentioned in the text.
- *
- * Headlines phrase this in too many ways to pin down with one regex
- * ("CVSS 9.8", "CVSS score of 7.5", "CVSS v3.1 base score: 10"), so we take the
- * highest plausible score in the window right after each mention. Anything above
- * 10 is discarded, which drops CVE years and other stray numbers; version
- * numbers like the 3.1 in "CVSS v3.1" survive but sit below both thresholds.
- */
-function severityFromCvss(text: string): Severity {
-	const signals: Severity[] = [];
-
-	for (const mention of text.matchAll(CVSS_MENTION)) {
-		const from = mention.index + mention[0].length;
-		const window = text.slice(from, from + CVSS_WINDOW);
-
-		const scores = [...window.matchAll(CVSS_SCORE)]
-			.map((match) => Number.parseFloat(match[0]))
-			.filter((score) => score <= 10);
-
-		const score = Math.max(0, ...scores);
-		if (score >= CVSS_URGENT_THRESHOLD) signals.push('urgent');
-		else if (score >= CVSS_IMPORTANT_THRESHOLD) signals.push('important');
-	}
-
-	return highestSeverity(signals);
-}
-
 function extractCves(text: string): ExtractedTag[] {
 	const seen = new Set<string>();
 
@@ -93,16 +51,15 @@ function extractCves(text: string): ExtractedTag[] {
 }
 
 /**
- * Extracts tags and a severity score from an article's title and summary.
+ * Extracts tags from an article's title and summary.
  *
  * Pure and side-effect free: persistence lives in `persist.ts`, so this can be
  * reused by the ingestion pipeline and by the backfill script alike.
  */
-export function extractTags(title: string, summary: string | null): ExtractionResult {
+export function extractTags(title: string, summary: string | null): ExtractedTag[] {
 	const text = [title, summary ?? ''].join('\n');
 
 	const tags: ExtractedTag[] = extractCves(text);
-	const severitySignals: Severity[] = [severityFromCvss(text)];
 
 	for (const entry of COMPILED) {
 		if (!entry.patterns.some((pattern) => pattern.test(text))) continue;
@@ -112,12 +69,7 @@ export function extractTags(title: string, summary: string | null): ExtractionRe
 			category: entry.category,
 			confidence: EXACT_CONFIDENCE
 		});
-
-		if (entry.severity) severitySignals.push(entry.severity);
 	}
 
-	return {
-		tags: tags.sort(compareTags),
-		severity: highestSeverity(severitySignals)
-	};
+	return tags.sort(compareTags);
 }

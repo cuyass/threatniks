@@ -12,8 +12,6 @@ import { db } from '../src/lib/server/db/script-client';
 import { articles } from '../src/lib/server/db/schema';
 import { extractTags } from '../src/lib/server/tagging/extract';
 import { persistTags } from '../src/lib/server/tagging/persist';
-import { SEVERITIES, type Severity } from '../src/lib/server/tagging/types';
-import { inArray } from 'drizzle-orm';
 
 const BATCH_SIZE = 200;
 
@@ -25,24 +23,16 @@ async function backfill() {
 	console.log(`Scanning ${stored.length} articles...`);
 
 	let links = 0;
-	const idsBySeverity = new Map<Severity, number[]>(SEVERITIES.map((s) => [s, []]));
 
 	for (let offset = 0; offset < stored.length; offset += BATCH_SIZE) {
 		const batch = stored.slice(offset, offset + BATCH_SIZE);
 
-		const taggings = batch.map((article) => {
-			const { tags, severity } = extractTags(article.title, article.summary);
-			idsBySeverity.get(severity)!.push(article.id);
-			return { articleId: article.id, tags };
-		});
+		const taggings = batch.map((article) => ({
+			articleId: article.id,
+			tags: extractTags(article.title, article.summary)
+		}));
 
 		links += await persistTags(db, taggings);
-	}
-
-	for (const [severity, ids] of idsBySeverity) {
-		if (ids.length === 0) continue;
-		await db.update(articles).set({ severity }).where(inArray(articles.id, ids));
-		console.log(`  ${severity}: ${ids.length}`);
 	}
 
 	console.log(`Done. ${links} article/tag links written.`);
