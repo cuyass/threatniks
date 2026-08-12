@@ -1,24 +1,10 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+	import FilterBar from '$lib/components/FilterBar.svelte';
+	import { CATEGORY_STYLES } from '$lib/tag-styles';
 
 	let { data }: { data: PageData } = $props();
-
-	// Written out in full rather than composed: Tailwind only ships classes it
-	// can see as literals in the source.
-	//
-	// Two levels only. The categories that name a concrete threat get mustard;
-	// the contextual ones stay neutral so they read as metadata. Red is absent
-	// on purpose — it belongs to severity alone.
-	const CATEGORY_STYLES: Record<string, string> = {
-		threat_actor: 'border-mustard/40 text-mustard',
-		malware: 'border-mustard/40 text-mustard',
-		cve: 'border-mustard/40 text-mustard',
-		ttp: 'border-border text-text-secondary',
-		sector: 'border-border text-text-muted',
-		region: 'border-border text-text-muted',
-		other: 'border-border text-text-muted'
-	};
 
 	// Severity is carried by a left border plus a solid badge, never by the
 	// whole card outline: the accent has to stay scarce to keep meaning
@@ -63,12 +49,23 @@
 			<h1 class="mt-2 font-display text-4xl tracking-tighter text-text uppercase md:text-5xl">
 				Latest intelligence
 			</h1>
-			<p class="mt-1 font-mono text-sm text-text-secondary">
-				{data.articles.length} articles tracked
-			</p>
 		</div>
 		<ThemeToggle />
 	</header>
+
+	<FilterBar
+		filters={data.filters}
+		sources={data.sources}
+		tags={data.tags}
+		total={data.total}
+		shown={data.articles.length}
+	/>
+
+	{#if !data.articles.length}
+		<p class="px-6 py-16 text-center font-mono text-sm text-text-secondary">
+			NO ARTICLES MATCH THESE FILTERS.
+		</p>
+	{/if}
 
 	<main class="grid grid-cols-1 gap-4 px-6 py-8 md:grid-cols-2 lg:grid-cols-3">
 		{#each data.articles as article (article.id)}
@@ -81,7 +78,7 @@
 				href={article.url}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="group flex flex-col border border-border border-l-4 bg-surface p-5 transition-colors hover:bg-border/40 {severity
+				class="group flex flex-col border border-l-4 border-border bg-surface p-5 transition-colors hover:bg-border/40 {severity
 					? severity.card
 					: 'border-l-border'}"
 			>
