@@ -20,13 +20,15 @@
 		/** `category` keys into CATEGORY_STYLES; it is not narrowed here so the
 		 *  component stays clear of the server-only tagging module. */
 		tags: { name: string; category: string; count: number }[];
-		/** Articles matching the filters, before the page limit. */
+		/** Articles matching the filters, across every page. */
 		total: number;
-		/** Articles actually rendered below. */
-		shown: number;
+		/** 1-based inclusive bounds of the page rendered below; `from` is 0 when
+		 *  nothing matches. */
+		from: number;
+		to: number;
 	};
 
-	let { filters, sources, tags, total, shown }: Props = $props();
+	let { filters, sources, tags, total, from, to }: Props = $props();
 
 	// Every control is a link, so the filtered view is shareable and keeps
 	// working before hydration. resolve() supplies the app base; it only takes
@@ -129,8 +131,8 @@
 		<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
 			<span class="w-16 shrink-0" aria-hidden="true"></span>
 			<p class="font-mono text-[10px] tracking-widest text-text-secondary" aria-live="polite">
-				{#if shown < total}
-					SHOWING {shown} OF {total} ARTICLES
+				{#if to - from + 1 < total}
+					SHOWING {from}–{to} OF {total} ARTICLES
 				{:else}
 					{total} {total === 1 ? 'ARTICLE' : 'ARTICLES'}
 				{/if}

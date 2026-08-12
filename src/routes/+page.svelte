@@ -2,6 +2,7 @@
 	import type { PageData } from './$types';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import FilterBar from '$lib/components/FilterBar.svelte';
+	import Pagination from '$lib/components/Pagination.svelte';
 	import { CATEGORY_STYLES } from '$lib/tag-styles';
 
 	let { data }: { data: PageData } = $props();
@@ -40,7 +41,8 @@
 		sources={data.sources}
 		tags={data.tags}
 		total={data.total}
-		shown={data.articles.length}
+		from={data.from}
+		to={data.to}
 	/>
 
 	{#if !data.articles.length}
@@ -108,4 +110,6 @@
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		{/each}
 	</main>
+
+	<Pagination current={data.filters.page} pages={data.pages} />
 </div>

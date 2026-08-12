@@ -30,14 +30,27 @@ export const TIME_RANGE_LABELS: Record<TimeRange, string> = {
 export const PARAM = {
 	range: 'range',
 	tag: 'tag',
-	source: 'source'
+	source: 'source',
+	page: 'page'
 } as const;
+
+/** Articles per page. Shared rather than server-only: the pager needs the same
+ *  number to turn a total into a page count. */
+export const PAGE_SIZE = 15;
 
 export type Filters = {
 	range: TimeRange;
 	tags: string[];
 	sources: number[];
+	/** 1-based. Not a filter — it never narrows the result set, it only picks a
+	 *  slice of it — but it rides in the same query string. */
+	page: number;
 };
+
+/** Always at least 1, so an empty feed still has a page to be on. */
+export function pageCount(total: number): number {
+	return Math.max(1, Math.ceil(total / PAGE_SIZE));
+}
 
 export function parseTimeRange(value: string | null): TimeRange {
 	return TIME_RANGES.includes(value as TimeRange) ? (value as TimeRange) : 'all';
@@ -52,7 +65,10 @@ export function rangeStart(range: TimeRange, now: Date = new Date()): Date | nul
 /** Anything unparseable is dropped rather than rejected: a hand-edited URL
  *  should degrade to a broader view, never to an error page. */
 export function parseFilters(params: URLSearchParams): Filters {
+	const page = Number(params.get(PARAM.page));
+
 	return {
+		page: Number.isInteger(page) && page > 0 ? page : 1,
 		range: parseTimeRange(params.get(PARAM.range)),
 		tags: [...new Set(params.getAll(PARAM.tag).filter(Boolean))],
 		sources: [
@@ -66,6 +82,8 @@ export function parseFilters(params: URLSearchParams): Filters {
 	};
 }
 
+/** Deliberately ignores `page`: paging is not something CLEAR FILTERS undoes,
+ *  and clearing the facets resets it anyway. */
 export function hasActiveFilters(filters: Filters): boolean {
 	return filters.range !== 'all' || filters.tags.length > 0 || filters.sources.length > 0;
 }
@@ -76,10 +94,21 @@ function serialize(params: URLSearchParams): string {
 	return query ? `?${query}` : '';
 }
 
+/**
+ * Both builders start from a copy of the current params, minus `page` — unless
+ * `page` is the key being changed. Page 4 of one filter set means nothing under
+ * another and is usually out of range, so any facet change returns to page 1.
+ */
+function base(params: URLSearchParams, key: string): URLSearchParams {
+	const next = new URLSearchParams(params);
+	if (key !== PARAM.page) next.delete(PARAM.page);
+	return next;
+}
+
 /** Query string with a single-valued facet set to `value` (or cleared when it
  *  is the default), leaving the other facets untouched. */
 export function withParam(params: URLSearchParams, key: string, value: string | null): string {
-	const next = new URLSearchParams(params);
+	const next = base(params, key);
 	if (value === null) next.delete(key);
 	else next.set(key, value);
 	return serialize(next);
@@ -87,7 +116,7 @@ export function withParam(params: URLSearchParams, key: string, value: string | 
 
 /** Query string with `value` added to or removed from a repeatable facet. */
 export function toggleParam(params: URLSearchParams, key: string, value: string): string {
-	const next = new URLSearchParams(params);
+	const next = base(params, key);
 	const current = next.getAll(key);
 	next.delete(key);
 	for (const entry of current) {

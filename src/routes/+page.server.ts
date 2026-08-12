@@ -1,13 +1,20 @@
 import { db } from '$lib/server/db';
 import { articles, articleTags, sources, tags } from '$lib/server/db/schema';
-import { parseFilters, rangeStart, type Filters } from '$lib/filters';
+import {
+	PAGE_SIZE,
+	PARAM,
+	pageCount,
+	parseFilters,
+	rangeStart,
+	withParam,
+	type Filters
+} from '$lib/filters';
 import { TAG_CATEGORIES, type TagCategory } from '$lib/server/tagging/types';
+import { redirect } from '@sveltejs/kit';
 import { and, count, desc, eq, gte, inArray, type SQL } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 
 const CATEGORY_ORDER = new Map(TAG_CATEGORIES.map((category, index) => [category, index]));
-
-const ARTICLE_LIMIT = 50;
 
 /** How many unselected tags the bar offers. Selected ones are always kept on
  *  top of this, so a filter can never become impossible to undo. */
@@ -52,6 +59,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const matching = every(where.range, where.source, where.tag);
 
 	const articleCount = count();
+	const offset = (filters.page - 1) * PAGE_SIZE;
 
 	const [results, [totals], sourceCounts, allSources, tagFacet] = await Promise.all([
 		db
@@ -67,7 +75,8 @@ export const load: PageServerLoad = async ({ url }) => {
 			.innerJoin(sources, eq(articles.sourceId, sources.id))
 			.where(matching)
 			.orderBy(desc(articles.publishedAt))
-			.limit(ARTICLE_LIMIT),
+			.limit(PAGE_SIZE)
+			.offset(offset),
 
 		db.select({ value: articleCount }).from(articles).where(matching),
 
@@ -91,8 +100,19 @@ export const load: PageServerLoad = async ({ url }) => {
 			.orderBy(desc(articleCount), tags.name)
 	]);
 
+	const total = totals?.value ?? 0;
+	const pages = pageCount(total);
+
+	// A page past the end is a hand-edited or stale URL — after the feed shrinks,
+	// or after a bookmarked ?page=8 outlives its filters. Sent to the last real
+	// page rather than rendered empty, so the URL keeps matching what is shown.
+	if (filters.page > pages) {
+		const query = withParam(url.searchParams, PARAM.page, pages === 1 ? null : String(pages));
+		redirect(307, `${url.pathname}${query}`);
+	}
+
 	// Fetched separately rather than as a third join: joining tags in would
-	// multiply the article rows and break the limit of 50.
+	// multiply the article rows and overflow the page size.
 	const ids = results.map((article) => article.id);
 	const tagRows = ids.length
 		? await db
@@ -134,7 +154,11 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	return {
 		filters,
-		total: totals?.value ?? 0,
+		total,
+		pages,
+		// 1-based inclusive bounds of the slice on screen, 0 when nothing matches.
+		from: results.length ? offset + 1 : 0,
+		to: offset + results.length,
 		sources: allSources.map((source) => ({
 			...source,
 			count: countBySource.get(source.id) ?? 0
